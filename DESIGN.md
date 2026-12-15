@@ -1,8 +1,8 @@
 # DESIGN.md
 
-Documento de diseño del portafolio de Juan Pablo Mosquera Hinestroza. Es la fuente de verdad para las páginas que se construyan en este repositorio. El contenido factual y las preguntas abiertas viven en `../NOTAS.md`.
+Documento de diseño del portafolio de Juan Pablo Mosquera Hinestroza. Es la fuente de verdad para lo que se construya en este repositorio. El contenido factual y las preguntas abiertas viven en `../NOTAS.md`.
 
-Estado: fase 1 de la ejecución. Portada y anillo terminados. Las secciones, los casos y la verificación final llegan en las siguientes etapas.
+Estado: fase 3, etapa 2. El portafolio es una sola página con scroll continuo. Portada, secciones, navegación por anclas, hilo de red y 404 terminados. La verificación final llega en la siguiente etapa.
 
 ## 1. Contexto
 
@@ -17,7 +17,7 @@ Estado: fase 1 de la ejecución. Portada y anillo terminados. Las secciones, los
 
 - Dirección: carta de red técnica. Un índice de trabajo con la precisión de un diagrama y la calma de una página editorial.
 - Rasgo que ordena todo: asimetría editorial. El texto ocupa la izquierda, el mapa ocupa la derecha y las secciones siguientes repiten esa tensión entre columna de lectura y columna de referencia.
-- Movimiento de firma: el anillo de cuatro nodos. Un paquete dorado lo recorre una sola vez al cargar. El anillo y la lista de rutas se iluminan juntos con `:has()`.
+- Movimiento de firma: el hilo de red. Una línea vertical fina recorre la página, un nodo marca cada sección y un punto dorado avanza con el scroll. El anillo de la portada conserva su paquete dorado de una sola pasada. El anillo y la lista de rutas se iluminan juntos con `:has()`.
 - Material: superficies planas, reglas finas, mucho aire. Sin glassmorphism, sin blobs, sin gradientes morados, sin sombras difusas y sin tarjetas idénticas.
 
 ## 3. Tipografía
@@ -75,10 +75,11 @@ Estado: fase 1 de la ejecución. Portada y anillo terminados. Las secciones, los
 - Portada de dos columnas en escritorio: texto 46%, mapa 54%, separación de 5rem máximo. El mapa se alinea al borde derecho de la retícula; el texto conserva la medida de lectura a la izquierda.
 - La portada ocupa 100svh en 1440x900. En 1366x768 el mapa se limita a 34rem de ancho para no empujar la página. En tableta y teléfono puede crecer en vertical, pero nunca muestra la sección siguiente en el primer pantallazo de escritorio.
 - Anillo: SVG de 640x520 unidades, nodos en cruz, etiquetas fuera de la órbita y una lista de rutas debajo. La lista funciona como versión táctil y accesible del mapa. Las etiquetas crecen en contenedores estrechos y los subtítulos se ocultan por debajo de 24rem.
-- Las filas de proyecto usarán una retícula de dos columnas con `subgrid` para alinear título, tipo, descripción y stack. En tableta se apilan.
+- Las filas de proyecto usan una retícula de dos columnas para alinear título, descripción y ficha. En tableta se apilan. Cada proyecto cabe en una o dos pantallas de 1440x900.
 - Breakpoints: 48rem, 64rem y 80rem. Container queries en el anillo y en las fichas.
 - Densidad: aireada. El escaneo es en F: nombre, entrada, acción, mapa.
-- No hay barra fija en la portada. El encabezado vive dentro del hero y se va con el scroll.
+- Una sola página con scroll continuo. Orden: portada, código abierto y sistemas, Copiloto, otros proyectos, herramientas, sobre mí y contacto. Sin páginas de caso ni transiciones entre páginas.
+- Cabecera fija con el menú de secciones. El hilo corre por el margen izquierdo y une todas las secciones.
 
 ## 7. Componentes y estados
 
@@ -86,18 +87,21 @@ Estado: fase 1 de la ejecución. Portada y anillo terminados. Las secciones, los
 - Botón secundario: borde de 1px, fondo transparente, texto claro sobre teal. Sin tercer estilo.
 - Enlaces de texto: subrayado al pasar el cursor y en foco, con `text-underline-offset`.
 - Selector de tema: selector nativo estilizado, 40px de alto, con etiqueta accesible. Opciones: sistema, claro, oscuro. Persiste en `localStorage` dentro de `try/catch`.
+- Menú de secciones: anclas con scroll suave. La sección visible se marca con `aria-current="location"` y una línea dorada, guiada por `IntersectionObserver`.
 - Nodos del anillo: círculo con borde claro; en hover o foco se llenan de oro y aparece un halo. El texto se subraya en foco.
-- Foco: contorno de 2px con offset de 4px. En la portada es oro; en las secciones claras es teal profundo. Nunca se elimina el foco.
-- Estados vacíos, de carga y de error: no aplican en la portada. En los casos, los enlaces externos llevan `rel="noopener"` y una nota si el destino no está desplegado.
+- Foco: contorno de 2px con offset de 4px. En la portada y el contacto es oro; en las secciones claras es teal profundo. Nunca se elimina el foco.
+- Estados vacíos, de carga y de error: no aplican. Los enlaces externos llevan `rel="noopener"` y una nota si el destino no está desplegado.
 
 ## 8. Movimiento
 
-- Duraciones: 150ms para hover, 220ms para foco y tema, 320ms para entradas, 3.2s para el recorrido del paquete.
-- Curvas: `cubic-bezier(0.22, 1, 0.36, 1)` para salidas y `cubic-bezier(0.65, 0, 0.35, 1)` para cambios de estado.
-- Solo se animan `transform`, `opacity`, `fill` y `stroke`. Nada de `width`, `height`, `top` ni `left`.
-- El paquete del anillo es el único movimiento protagonista. Se ejecuta una vez y se detiene.
-- `prefers-reduced-motion`: se elimina el paquete, se apagan las transiciones y las view transitions.
-- Sin parallax, sin scroll-jacking, sin máquina de escribir, sin cursores personalizados.
+- Duraciones: 150ms para hover, 220ms para foco y tema, 400 a 700ms para las entradas de sección, 3.2s para el recorrido del paquete del anillo.
+- Curvas: `cubic-bezier(0.22, 1, 0.36, 1)` para salidas y `cubic-bezier(0.65, 0, 0.35, 1)` para cambios de estado. Sin rebote.
+- Solo se animan `transform` y `opacity`. Nada de `width`, `height`, `top` ni `left`.
+- El hilo de red es el movimiento protagonista: la línea une las secciones, un nodo por sección y un punto dorado cuyo avance sigue el progreso del scroll. Las entradas de sección son discretas: `opacity` y un `translate` corto, escalonadas con `animation-timeline: view()` dentro de `@supports`.
+- Si no hay soporte o el usuario prefiere movimiento reducido, todo el contenido queda visible de entrada. `IntersectionObserver` cubre el navegador sin view timelines.
+- Navegación: anclas con `scroll-behavior: smooth` y `scroll-margin-top`; desactivado con `prefers-reduced-motion`. El scroll normal no añade entradas al historial: el hash se actualiza con `replaceState`.
+- El paquete del anillo se ejecuta una vez y se detiene.
+- Sin scroll-jacking, sin secciones fijadas, sin parallax, sin máquina de escribir y sin cursores personalizados.
 
 ## 9. Técnicas modernas y alternativas
 
@@ -109,10 +113,12 @@ Estado: fase 1 de la ejecución. Portada y anillo terminados. Las secciones, los
 | `color-mix()` | halos, bordes y estados hover | valores RGBA calculados a mano |
 | `:has()` | sincronizar anillo, lista y fichas | clase `.is-active` añadida con JS |
 | container queries | etiquetas del anillo y fichas | media queries por viewport |
-| `subgrid` | filas de proyecto y casos | columnas fijas con anchos calculados |
+| `subgrid` | no se usa; las filas usan dos columnas | columnas fijas |
 | `@starting-style` | aparición del selector de tema | aparecer sin transición |
-| `@view-transition` | navegación entre portada y casos | navegación normal, sin transición |
-| scroll-driven animations | no se usan | el encargo prohíbe escenas de scroll |
+| `animation-timeline: view()` | entradas de sección dentro de `@supports` | `IntersectionObserver` con `.is-visible` |
+| `animation-timeline: scroll()` | punto dorado del hilo | `--scroll-progress` calculado en el scroll |
+| `IntersectionObserver` | resaltar la sección visible | listener de `scroll` limitado con `requestAnimationFrame` |
+| `scroll-behavior: smooth` | navegación por anclas | salto directo con `prefers-reduced-motion` |
 
 Cada técnica va dentro de `@supports` cuando su ausencia pueda romper el layout. `light-dark()` requiere `color-scheme` en `:root`; el selector de tema cambia esa propiedad y el `<meta name="color-scheme">` al mismo tiempo.
 
@@ -121,21 +127,22 @@ Cada técnica va dentro de `@supports` cuando su ausencia pueda romper el layout
 - Contraste AA verificado en claro y oscuro. Texto normal por encima de 4.5:1, texto grande por encima de 3:1.
 - Enlace para saltar al contenido.
 - Anillo operable con Tab. Cada nodo es un enlace con nombre accesible. La lista de rutas duplica los destinos con texto visible y objetivos de 44px.
-- El estado activo no se comunica solo con color: hay halo, subrayado y cambio de relleno.
+- El estado activo no se comunica solo con color: hay halo, subrayado, cambio de relleno y `aria-current`.
 - El selector de tema tiene etiqueta asociada y estado visible.
-- `prefers-reduced-motion` respetado.
-- Sin contenido que dependa de JavaScript para ser visible. El tema sigue al sistema si el script no corre.
+- `prefers-reduced-motion` respetado: scroll instantáneo, sin entradas animadas y sin punto en movimiento.
+- El hilo es decorativo y queda fuera del árbol de accesibilidad con `aria-hidden`.
+- Sin contenido que dependa de JavaScript para ser visible. El tema sigue al sistema si el script no corre y las entradas no ocultan nada por defecto.
 
-## 11. Contenido y páginas
+## 11. Contenido y secciones
 
-- `index.html`: portada, anillo, sección de proyectos, código abierto y sistemas, otros proyectos, herramientas, sobre mí, contacto y cierre.
-- `proyectos/copiloto.html`: caso principal. Proyecto de grado en desarrollo. Demo pública del frontend en modo mock, sin backend ni base de datos. La ejecución de referencia es local. Sin métricas, sin participantes y sin nombres de compañeros.
-- `proyectos/vt-lens-nix.html`: flake de Nix que empaqueta VT Lens. Autor único del repositorio. Solo se afirma lo que está en el código y el README.
-- `proyectos/nixos-config.html`: configuración declarativa de NixOS con Home Manager para tres hosts. El README del repositorio está equivocado, así que el caso se escribe desde `flake.nix`, `configuration.nix`, `home.nix` y los módulos.
-- `404.html`: misma identidad, un enlace de vuelta y el anillo como marca.
-- Otros proyectos: SkyRush (grupo de 4, aplicación web con backend y CRUD, sin detallar rol), Sin Exquemaz (grupo de 5, React con Vite, ejercicio de clase que la empresa no recibió) y Diseño de redes (en parejas, Cisco Packet Tracer, subneteo, DNS y topología en anillo). Sin enlaces porque no hay repositorio ni despliegue.
+- `index.html` es una sola página con anclas. Orden: portada (`#inicio`), código abierto y sistemas (`#sistemas`), Copiloto (`#copiloto`), otros proyectos (`#otros-proyectos`), herramientas (`#herramientas`), sobre mí (`#sobre-mi`) y contacto (`#contacto`).
+- El anillo de la portada apunta a `#copiloto`, `#vt-lens-nix`, `#nixos-config` y `#otros-proyectos`.
+- Código abierto y sistemas: `vt-lens-nix` (flake que empaqueta VT Lens, autor único) y `nixos-config` (configuración declarativa de NixOS con Home Manager para tres hosts). El README de `nixos-config` está equivocado, así que la sección se escribe desde `flake.nix`, `configuration.nix`, `home.nix` y los módulos.
+- Copiloto: proyecto de grado en desarrollo, prototipo funcional avanzado y trabajo en grupo sin precisar rol. La demo pública es solo el frontend en modo mock, enlazada como "demo del frontend (modo mock)" y sin iframe. La ejecución de referencia es local. Sin métricas, sin resultados, sin usuarios y sin nombres de compañeros.
+- Otros proyectos: SkyRush (grupo de cuatro, aplicación web con backend y CRUD, sin demo), Sin Exquemaz (grupo de cinco, React con Vite, ejercicio de clase que la empresa no recibió) y Diseño de redes (en parejas, Cisco Packet Tracer, subneteo, DNS y topología en anillo). Sin enlaces porque no hay repositorio ni despliegue.
 - El PR de VT-Lens se menciona como "PR de documentación aceptado", sin número ni fecha. El enlace lo añade Juan Pablo.
-- La hoja de vida no se publica en esta etapa. El botón de descarga queda comentado en el HTML y su activación se explica en `../NOTAS.md`.
+- La hoja de vida no se publica. El botón de descarga queda comentado en el HTML y su activación se explica en `../NOTAS.md`.
+- `404.html`: misma identidad, un enlace de vuelta y el sistema de la página principal.
 
 ## 12. Tokens
 
@@ -174,7 +181,7 @@ Cada técnica va dentro de `@supports` cuando su ausencia pueda romper el layout
 ## 13. Auditoría de slop
 
 - Fecha: 4 de diciembre de 2026.
-- Resultado: pasa la revisión de fuente y la revisión renderizada de la etapa 1. `consistency.mjs` no encuentra fallas de layout, CTA, copy, foco, etiquetas ni contraste a 1440, 1366, 768 y 390. Las dos fallas que quedan son enlaces pendientes de la etapa 2: el ancla `#otros-proyectos` y los tres casos.
+- Resultado: las comprobaciones propias no encuentran fallas reales de contraste, foco, tamaño táctil, navegación, anclas ni historial en 390, 768, 1366, 1440 y 1920. `consistency.mjs` conserva fallas de geometría de una sección por pantalla, de páginas sin imágenes y de CTA que no aplican al encargo; se detallan en `../NOTAS.md`. Los dos avisos de contraste de la ficha de Copiloto a 1366 corresponden al fotograma intermedio de la entrada, no al estado final.
 - Tells revisados: sin degradado morado, sin glassmorphism, sin tres tarjetas idénticas, sin iconos genéricos, sin emojis, sin blobs, sin contadores inventados, sin parallax, sin cursor personalizado y sin máquina de escribir.
 - La única pieza de color fuerte es el oro. El resto es teal, papel y tinta.
 - El anillo es el movimiento de firma y no se repite en cada sección.
@@ -182,14 +189,14 @@ Cada técnica va dentro de `@supports` cuando su ausencia pueda romper el layout
 
 ## 14. Pendientes
 
-- Confirmar en `../NOTAS.md` el rol exacto en Copiloto antes de escribir la sección de proyecto.
+- Confirmar en `../NOTAS.md` el rol exacto en Copiloto.
 - Revisar la captura de la demo de Copiloto antes de usarla en el sitio.
-- Escribir las tres páginas de caso, la sección de otros proyectos, herramientas, sobre mí, contacto, 404, sitemap, robots y Open Graph.
-- Verificar en 390, 768, 1366 y 1920, en claro, oscuro y con movimiento reducido.
 - Añadir `og:image` cuando exista una captura definitiva de 1200x630.
 - Ejecutar `perf.mjs` y `gate.mjs` en el cierre.
+- Revisar a ojo las capturas de `../capturas/` en los cinco anchos.
 
 ## 15. Changelog
 
 - 2026-12-04: creación del sistema, portada y anillo. Se fijan tokens, tipografía, color, movimiento y reglas de contenido.
 - 2026-12-04: verificación de la etapa 1. Portada de 100svh en 1440x900 y 1366x768, capturas en cinco anchos, tema claro/oscuro y movimiento reducido, `legacy-scan` sin hallazgos y enlaces comprobados.
+- 2026-12-04: etapa 2. El sitio pasa a una sola página con scroll continuo, hilo de red con `scroll()`, entradas con `view()` y respaldo, scroll spy con `replaceState` y `404.html`. Se retiran las páginas de caso y las view transitions entre páginas.

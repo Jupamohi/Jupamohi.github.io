@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página no encontrada · Juan Pablo Mosquera</title>
+  <meta name="description" content="La página que buscas no existe. El portafolio ahora es una sola página.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#00353a">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      var temaGuardado = localStorage.getItem("tema");
+      if (temaGuardado === "light" || temaGuardado === "dark") {
+        document.documentElement.setAttribute("data-theme", temaGuardado);
+      }
+    } catch (error) {}
+  </script>
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/main.js" defer></script>
+</head>
+<body class="page-404">
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="/" aria-label="Juan Pablo Mosquera, inicio">JPM<span aria-hidden="true">.</span></a>
+    <div class="topbar__right">
+      <div class="theme" hidden>
+        <label class="theme__label" for="tema">Tema</label>
+        <select class="theme__select" id="tema">
+          <option value="system">Sistema</option>
+          <option value="light">Claro</option>
+          <option value="dark">Oscuro</option>
+        </select>
+      </div>
+      <a class="topbar__link" href="https://github.com/Jupamohi" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="not-found">
+  <div class="wrap">
+    <p class="kicker">Error 404</p>
+    <h1>Esa página no existe.</h1>
+    <p class="not-found__lead">Puede que el enlace esté viejo. El portafolio ahora es una sola página y los proyectos están dentro de ella.</p>
+    <p class="not-found__actions">
+      <a class="btn btn--primary" href="/#inicio">Volver al inicio</a>
+      <a class="btn btn--outline" href="/#contacto">Ir a contacto</a>
+    </p>
+  </div>
+</main>
+
+<footer class="not-found__footer">
+  <div class="wrap">
+    <p>Juan Pablo Mosquera Hinestroza · Cali, Colombia</p>
+  </div>
+</footer>
+
+</body>
+</html>

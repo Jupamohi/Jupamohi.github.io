@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Juan Pablo Mosquera · Portafolio</title>
-  <meta name="description" content="Portafolio de Juan Pablo Mosquera Hinestroza, estudiante de Ingeniería de Sistemas en Cali. Proyectos de software, Nix y redes.">
+  <meta name="description" content="Portafolio de Juan Pablo Mosquera Hinestroza, estudiante de Ingeniería de Sistemas en Cali. Software, Nix, redes y un proyecto de grado sobre comunicación inclusiva.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#00353a">
   <link rel="canonical" href="https://jupamohi.github.io/">
   <meta property="og:title" content="Juan Pablo Mosquera · Portafolio">
-  <meta property="og:description" content="Estudiante de Ingeniería de Sistemas en Cali. Software, Nix y redes, con código y demos.">
+  <meta property="og:description" content="Estudiante de Ingeniería de Sistemas en Cali. Software, Nix, redes y un proyecto de grado sobre comunicación inclusiva.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
   <meta property="og:url" content="https://jupamohi.github.io/">
@@ -23,10 +23,18 @@
         document.documentElement.setAttribute("data-theme", temaGuardado);
       }
     } catch (error) {}
+
+    try {
+      var soportaVista = window.CSS && CSS.supports && CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+      if (!soportaVista && "IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        document.documentElement.classList.add("io-reveal");
+      }
+    } catch (error) {}
   </script>
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.reveal { opacity: 1; transform: none; animation: none; }</style></noscript>
   <script src="main.js" defer></script>
   <script type="application/ld+json">
   {
@@ -56,24 +64,42 @@
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<main id="main">
-<section class="hero" id="inicio" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div class="topbar">
-      <a class="wordmark" href="#inicio" aria-label="Juan Pablo Mosquera, inicio">JPM<span aria-hidden="true">.</span></a>
-      <div class="topbar__right">
-        <div class="theme" hidden>
-          <label class="theme__label" for="tema">Tema</label>
-          <select class="theme__select" id="tema">
-            <option value="system">Sistema</option>
-            <option value="light">Claro</option>
-            <option value="dark">Oscuro</option>
-          </select>
-        </div>
-        <a class="topbar__link" href="https://github.com/Jupamohi" rel="noopener">GitHub</a>
-      </div>
-    </div>
+<div class="thread" aria-hidden="true">
+  <span class="thread__line"></span>
+  <span class="thread__dot"></span>
+</div>
 
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="#inicio" aria-label="Juan Pablo Mosquera, inicio">JPM<span aria-hidden="true">.</span></a>
+
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="#sistemas" data-nav-link="sistemas">Sistemas</a>
+      <a href="#copiloto" data-nav-link="copiloto">Copiloto</a>
+      <a href="#otros-proyectos" data-nav-link="otros-proyectos">Otros</a>
+      <a href="#herramientas" data-nav-link="herramientas">Herramientas</a>
+      <a href="#sobre-mi" data-nav-link="sobre-mi">Sobre mí</a>
+      <a href="#contacto" data-nav-link="contacto">Contacto</a>
+    </nav>
+
+    <div class="topbar__right">
+      <div class="theme" hidden>
+        <label class="theme__label" for="tema">Tema</label>
+        <select class="theme__select" id="tema">
+          <option value="system">Sistema</option>
+          <option value="light">Claro</option>
+          <option value="dark">Oscuro</option>
+        </select>
+      </div>
+      <a class="topbar__link" href="https://github.com/Jupamohi" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="inicio" data-spy data-nav="inicio" aria-labelledby="hero-title">
+  <div class="wrap hero__wrap">
     <div class="hero__grid" id="contenido">
       <div class="hero__text">
         <p class="hero__place">Cali, Colombia</p>
@@ -96,7 +122,7 @@
       <figure class="map" aria-labelledby="map-title">
         <svg class="ring" viewBox="0 0 640 520" role="group" aria-labelledby="map-title map-desc">
           <title id="map-title">Mapa de trabajo</title>
-          <desc id="map-desc">Cuatro rutas: Copiloto, vt-lens-nix, nixos-config y otros proyectos.</desc>
+          <desc id="map-desc">Cuatro rutas dentro de esta página: Copiloto, vt-lens-nix, nixos-config y otros proyectos.</desc>
 
           <circle class="ring__track" cx="320" cy="260" r="148"/>
 
@@ -112,7 +138,7 @@
             <text class="ring__center-sub" x="320" y="277" text-anchor="middle">seleccionado</text>
           </g>
 
-          <a href="proyectos/copiloto.html" data-project="copiloto" aria-label="Copiloto, proyecto de grado">
+          <a href="#copiloto" data-project="copiloto" aria-label="Copiloto, proyecto de grado">
             <circle class="ring__hit" cx="320" cy="112" r="30"/>
             <circle class="ring__halo" cx="320" cy="112" r="18"/>
             <circle class="ring__node" cx="320" cy="112" r="9"/>
@@ -120,15 +146,15 @@
             <text class="ring__sub" x="320" y="92" text-anchor="middle">proyecto de grado</text>
           </a>
 
-          <a href="proyectos/vt-lens-nix.html" data-project="vt-lens" aria-label="vt-lens-nix, flake de Nix">
+          <a href="#vt-lens-nix" data-project="vt-lens" aria-label="vt-lens-nix, paquete de Nix">
             <circle class="ring__hit" cx="468" cy="260" r="30"/>
             <circle class="ring__halo" cx="468" cy="260" r="18"/>
             <circle class="ring__node" cx="468" cy="260" r="9"/>
             <text class="ring__label" x="492" y="254" text-anchor="start">vt-lens-nix</text>
-            <text class="ring__sub" x="492" y="274" text-anchor="start">flake de Nix</text>
+            <text class="ring__sub" x="492" y="274" text-anchor="start">paquete de Nix</text>
           </a>
 
-          <a href="proyectos/nixos-config.html" data-project="nixos" aria-label="nixos-config, configuración de NixOS">
+          <a href="#nixos-config" data-project="nixos" aria-label="nixos-config, configuración de NixOS">
             <circle class="ring__hit" cx="320" cy="408" r="30"/>
             <circle class="ring__halo" cx="320" cy="408" r="18"/>
             <circle class="ring__node" cx="320" cy="408" r="9"/>
@@ -153,15 +179,263 @@
         <figcaption class="map__caption">El anillo de la red que diseñé en clase, ahora como índice de trabajo.</figcaption>
 
         <ol class="map__list">
-          <li><a href="proyectos/copiloto.html" data-project="copiloto"><span class="map__name">Copiloto</span><span class="map__kind">grado</span></a></li>
-          <li><a href="proyectos/vt-lens-nix.html" data-project="vt-lens"><span class="map__name">vt-lens-nix</span><span class="map__kind">flake</span></a></li>
-          <li><a href="proyectos/nixos-config.html" data-project="nixos"><span class="map__name">nixos-config</span><span class="map__kind">sistema</span></a></li>
+          <li><a href="#copiloto" data-project="copiloto"><span class="map__name">Copiloto</span><span class="map__kind">grado</span></a></li>
+          <li><a href="#vt-lens-nix" data-project="vt-lens"><span class="map__name">vt-lens-nix</span><span class="map__kind">paquete</span></a></li>
+          <li><a href="#nixos-config" data-project="nixos"><span class="map__name">nixos-config</span><span class="map__kind">sistema</span></a></li>
           <li><a href="#otros-proyectos" data-project="otros"><span class="map__name">Otros proyectos</span><span class="map__kind">ejercicios</span></a></li>
         </ol>
       </figure>
     </div>
   </div>
 </section>
+
+<section class="section" id="sistemas" data-spy data-nav="sistemas" aria-labelledby="sistemas-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="section-head reveal">
+      <p class="kicker">01 / Código abierto y sistemas</p>
+      <h2 id="sistemas-title">Lo que mantengo en Nix</h2>
+      <p class="section-lead">Dos proyectos alrededor del mismo ecosistema: el empaquetado de una aplicación de escritorio y la configuración de mis equipos. Los dos están publicados y se instalan desde el repositorio.</p>
+    </header>
+
+    <article class="project" id="vt-lens-nix" data-project="vt-lens" aria-labelledby="vt-title">
+      <div class="project__body reveal">
+        <p class="project__index">01.1 / empaquetado</p>
+        <h3 id="vt-title">vt-lens-nix</h3>
+        <p class="project__lead">Paquete de Nix para VT Lens, una aplicación de escritorio en Rust que muestra procesos, conexiones de red y un espacio de evidencia. El flake descarga el código de VT Lens, lo compila y expone el paquete, la app y un overlay.</p>
+        <ul class="project__points">
+          <li>Añade al rpath las bibliotecas que eframe y winit cargan en tiempo de ejecución: Wayland, X11, OpenGL, Vulkan y xkbcommon.</li>
+          <li>Instala el lanzador <code>vt-lens.desktop</code> y deja <code>secret-tool</code> disponible para guardar la API key en el llavero.</li>
+          <li>Probado en NixOS con nixos-unstable. Las plataformas aarch64 y macOS están declaradas, pero no las he probado.</li>
+        </ul>
+        <p class="project__note">PR de documentación aceptado.</p>
+      </div>
+
+      <aside class="project__aside reveal">
+        <dl class="facts">
+          <div><dt>Qué es</dt><dd>Empaquetado, no el código de VT Lens</dd></div>
+          <div><dt>Stack</dt><dd>Nix, flakes, rustPlatform, patchelf</dd></div>
+          <div><dt>Licencia</dt><dd>MIT para el empaquetado; VT Lens es GPL-3.0-only</dd></div>
+          <div><dt>Estado</dt><dd>Publicado y probado en NixOS</dd></div>
+        </dl>
+        <pre class="code"><code>nix run github:Jupamohi/vt-lens-nix</code></pre>
+        <p class="project__links">
+          <a href="https://github.com/Jupamohi/vt-lens-nix" rel="noopener">Repositorio</a>
+          <a href="https://github.com/ValentinTorassa/VT-Lens" rel="noopener">Código de VT Lens</a>
+        </p>
+      </aside>
+    </article>
+
+    <article class="project" id="nixos-config" data-project="nixos" aria-labelledby="nixos-title">
+      <div class="project__body reveal">
+        <p class="project__index">01.2 / configuración</p>
+        <h3 id="nixos-title">nixos-config</h3>
+        <p class="project__lead">Configuración de NixOS y Home Manager para mis equipos. Un flake con tres hosts, módulos compartidos y los dotfiles de zsh, Neovim y kitty.</p>
+        <ul class="project__points">
+          <li>Tres hosts: laptopVM, maicolVM y nitro. Cada uno tiene su hardware y sus módulos extra.</li>
+          <li>GNOME, PipeWire, libvirt/KVM, PostgreSQL, zram, impresión, Flatpak, Bluetooth y limpieza automática con nh.</li>
+          <li>Home Manager administra zsh con powerlevel10k, Neovim y kitty desde el mismo flake.</li>
+        </ul>
+      </div>
+
+      <aside class="project__aside reveal">
+        <dl class="facts">
+          <div><dt>Qué es</dt><dd>Configuración personal de sistema</dd></div>
+          <div><dt>Stack</dt><dd>NixOS 26.05, flakes, Home Manager, GNOME</dd></div>
+          <div><dt>Hosts</dt><dd>laptopVM, maicolVM, nitro</dd></div>
+          <div><dt>Estado</dt><dd>Publicado; sin demo</dd></div>
+        </dl>
+        <pre class="code"><code>nixosConfigurations = {
+  laptopVM = ...;
+  maicolVM = ...;
+  nitro = ...;
+};</code></pre>
+        <p class="project__links">
+          <a href="https://github.com/Jupamohi/nixos-config" rel="noopener">Repositorio</a>
+        </p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<section class="section section--copiloto" id="copiloto" data-spy data-nav="copiloto" data-project="copiloto" aria-labelledby="copiloto-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="section-head reveal">
+      <p class="kicker">02 / Proyecto de grado</p>
+      <h2 id="copiloto-title">Copiloto</h2>
+      <p class="section-lead">Un prototipo para facilitar conversaciones entre personas sordas y oyentes con Lengua de Señas Colombiana, texto y voz. Es mi proyecto de grado, en desarrollo y en grupo.</p>
+    </header>
+
+    <div class="copiloto__grid">
+      <div class="copiloto__main reveal">
+        <h3>El problema</h3>
+        <p>En aulas y trabajos de Cali, una conversación entre una persona sorda y una oyente suele depender de una tercera persona o de escribir en el celular. Copiloto propone turnos claros: una persona firma, la otra habla, y la pantalla muestra texto y voz.</p>
+
+        <h3>Qué hay construido</h3>
+        <ul class="project__points">
+          <li>Consentimiento y sesión: registro, identificador y revocación con constancia.</li>
+          <li>Turno de señas: MediaPipe en el navegador, vector de 126 valores, <code>POST /predict</code>, confirmación y voz local.</li>
+          <li>Turno de voz: grabación, <code>POST /stt</code>, traducción a glosas y reproducción con avatar 3D.</li>
+          <li>Cierre: historial, duración y exportación en texto.</li>
+          <li>Administración: catálogo de señas, muestras, versiones de modelo y métricas.</li>
+        </ul>
+
+        <h3>Cómo se conecta</h3>
+        <ol class="flow" aria-label="Flujo de una conversación">
+          <li>Cámara</li>
+          <li>MediaPipe</li>
+          <li>126 valores</li>
+          <li><code>/predict</code></li>
+          <li>Texto y voz</li>
+        </ol>
+        <ol class="flow" aria-label="Flujo del turno de voz">
+          <li>Micrófono</li>
+          <li><code>/stt</code></li>
+          <li>Glosas</li>
+          <li>Avatar 3D</li>
+        </ol>
+
+        <h3>Qué aprendí</h3>
+        <p>El proyecto me dejó más claro que la accesibilidad condiciona la arquitectura: los turnos, los avisos y el consentimiento tienen que estar en la interfaz y en los datos. También aprendí a separar la demo de la ejecución real para no presentar el mock como si fuera el sistema completo.</p>
+      </div>
+
+      <aside class="copiloto__aside reveal">
+        <dl class="facts">
+          <div><dt>Stack web</dt><dd>React 18, TypeScript, Vite 7, Tailwind 4, Three.js</dd></div>
+          <div><dt>API</dt><dd>FastAPI, Pydantic 2, Uvicorn, psycopg 3</dd></div>
+          <div><dt>Datos</dt><dd>PostgreSQL 17</dd></div>
+          <div><dt>Visión y voz</dt><dd>MediaPipe, Web Speech, faster-whisper opcional</dd></div>
+          <div><dt>Estado</dt><dd>Proyecto de grado en desarrollo</dd></div>
+        </dl>
+
+        <div class="limit">
+          <p class="limit__title">La demo pública es solo el frontend en modo mock.</p>
+          <p>Usa datos en memoria. No incluye backend, PostgreSQL, autenticación real ni modelos. La ejecución de referencia es local. No publico métricas de precisión ni resultados de pruebas con personas.</p>
+        </div>
+
+        <p class="project__links project__links--stack">
+          <a class="btn btn--primary" href="https://jupamohi.github.io/Copilito-Para-La-Inclusion/" rel="noopener">Demo del frontend (modo mock)</a>
+          <a class="btn btn--outline" href="https://github.com/Jupamohi/Copilito-Para-La-Inclusion" rel="noopener">Repositorio</a>
+        </p>
+
+        <p class="project__note">Trabajo en grupo. No separo aportes individuales porque el repositorio no los distingue.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="otros-proyectos" data-spy data-nav="otros-proyectos" data-project="otros" aria-labelledby="otros-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="section-head reveal">
+      <p class="kicker">03 / Otros proyectos</p>
+      <h2 id="otros-title">Ejercicios y cursos</h2>
+      <p class="section-lead">Tres trabajos que no tienen demo pública. Los dejo con el contexto que puedo comprobar.</p>
+    </header>
+
+    <div class="others">
+      <article class="other reveal">
+        <p class="other__index">03.1</p>
+        <h3>SkyRush</h3>
+        <p>Aplicación web para un negocio de parapente. Grupo de cuatro. Frontend en React con Vite, backend en Express y MySQL, autenticación con JWT y CRUD. Sin demo publicada.</p>
+      </article>
+
+      <article class="other reveal">
+        <p class="other__index">03.2</p>
+        <h3>Sin Exquemaz</h3>
+        <p>Sitio para una empresa caleña de eventos. Grupo de cinco. React con Vite. Fue un ejercicio de clase; la empresa no recibió el sitio. Sin repositorio ni demo.</p>
+      </article>
+
+      <article class="other reveal">
+        <p class="other__index">03.3</p>
+        <h3>Diseño de redes</h3>
+        <p>Ejercicio en parejas con Cisco Packet Tracer: subneteo, DNS y una topología en anillo para conectar sedes universitarias. Sin repositorio ni demo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="herramientas" data-spy data-nav="herramientas" aria-labelledby="herramientas-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="section-head reveal">
+      <p class="kicker">04 / Herramientas</p>
+      <h2 id="herramientas-title">Con qué trabajo</h2>
+      <p class="section-lead">Lo que uso en los proyectos de arriba, sin niveles ni porcentajes.</p>
+    </header>
+
+    <dl class="tools reveal">
+      <div>
+        <dt>Lenguajes</dt>
+        <dd>Python, Java, TypeScript, JavaScript, SQL, Nix</dd>
+      </div>
+      <div>
+        <dt>Web y APIs</dt>
+        <dd>React, Vite, FastAPI, Express, HTML, CSS</dd>
+      </div>
+      <div>
+        <dt>Datos</dt>
+        <dd>PostgreSQL, MySQL</dd>
+      </div>
+      <div>
+        <dt>Sistema</dt>
+        <dd>Linux, NixOS, Home Manager, Git, GitHub Actions</dd>
+      </div>
+      <div>
+        <dt>Visión y audio</dt>
+        <dd>MediaPipe, Three.js, Web Speech</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="sobre-mi" data-spy data-nav="sobre-mi" aria-labelledby="sobre-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="section-head reveal">
+      <p class="kicker">05 / Sobre mí</p>
+      <h2 id="sobre-title">Quién escribe</h2>
+    </header>
+
+    <div class="about">
+      <figure class="about__photo reveal">
+        <img src="assets/foto.jpg" alt="Retrato de Juan Pablo Mosquera Hinestroza" width="800" height="1000" loading="lazy">
+      </figure>
+
+      <div class="about__text reveal">
+        <p>Soy Juan Pablo Mosquera Hinestroza. Curso noveno semestre de Ingeniería de Sistemas en la Institución Universitaria Antonio José Camacho, en Cali. Mi promedio acumulado es 4.5.</p>
+        <p>Me interesa el software que se puede mantener: backend, datos e infraestructura. En los últimos semestres trabajé con Python, Java, MySQL y Linux, y armé mi entorno en NixOS. También me interesa la accesibilidad, sobre todo después de trabajar en Copiloto.</p>
+        <p>Busco práctica profesional para seguir aprendiendo en un equipo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--contact" id="contacto" data-spy data-nav="contacto" aria-labelledby="contacto-title">
+  <span class="section-node" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="contact reveal">
+      <p class="kicker">06 / Contacto</p>
+      <h2 id="contacto-title">Hablemos</h2>
+      <p class="contact__lead">Si tienes una práctica, un proyecto o una pregunta, escríbeme. Respondo.</p>
+      <p class="contact__actions">
+        <a class="btn btn--primary" href="mailto:mosquerahinestrozajuanpablo13@gmail.com">Escríbeme</a>
+        <a class="contact__mail" href="mailto:mosquerahinestrozajuanpablo13@gmail.com">mosquerahinestrozajuanpablo13@gmail.com</a>
+      </p>
+      <p class="contact__links">
+        <a href="https://github.com/Jupamohi" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/juan-pablo-moquera-hinestroza-6b9128435/" rel="noopener">LinkedIn</a>
+      </p>
+    </div>
+
+    <footer class="footer">
+      <p>Juan Pablo Mosquera Hinestroza · Cali, Colombia · 2026</p>
+      <p>Hecho con HTML, CSS y JavaScript. Sin frameworks.</p>
+    </footer>
+  </div>
+</section>
+
 </main>
 
 </body>
