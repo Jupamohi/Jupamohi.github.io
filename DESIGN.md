@@ -87,21 +87,21 @@ Estado: fase 3, etapa 2. El portafolio es una sola página con scroll continuo. 
 - Botón secundario: borde de 1px, fondo transparente, texto claro sobre teal. Sin tercer estilo.
 - Enlaces de texto: subrayado al pasar el cursor y en foco, con `text-underline-offset`.
 - Selector de tema: selector nativo estilizado, 40px de alto, con etiqueta accesible. Opciones: sistema, claro, oscuro. Persiste en `localStorage` dentro de `try/catch`.
-- Menú de secciones: anclas con scroll suave. La sección visible se marca con `aria-current="location"` y una línea dorada, guiada por `IntersectionObserver`.
+- Menú de secciones: anclas con scroll suave. La sección visible se marca con `aria-current="location"` y una línea dorada. La cabecera es fija con efecto vidrio y adapta contraste sobre secciones claras/oscuras.
 - Nodos del anillo: círculo con borde claro; en hover o foco se llenan de oro y aparece un halo. El texto se subraya en foco.
 - Foco: contorno de 2px con offset de 4px. En la portada y el contacto es oro; en las secciones claras es teal profundo. Nunca se elimina el foco.
 - Estados vacíos, de carga y de error: no aplican. Los enlaces externos llevan `rel="noopener"` y una nota si el destino no está desplegado.
 
 ## 8. Movimiento
 
-- Duraciones: 150ms para hover, 220ms para foco y tema, 400 a 700ms para las entradas de sección, 3.2s para el recorrido del paquete del anillo.
-- Curvas: `cubic-bezier(0.22, 1, 0.36, 1)` para salidas y `cubic-bezier(0.65, 0, 0.35, 1)` para cambios de estado. Sin rebote.
-- Solo se animan `transform` y `opacity`. Nada de `width`, `height`, `top` ni `left`.
-- El hilo de red es el movimiento protagonista: la línea une las secciones, un nodo por sección y un punto dorado cuyo avance sigue el progreso del scroll. Las entradas de sección son discretas: `opacity` y un `translate` corto, escalonadas con `animation-timeline: view()` dentro de `@supports`.
-- Si no hay soporte o el usuario prefiere movimiento reducido, todo el contenido queda visible de entrada. `IntersectionObserver` cubre el navegador sin view timelines.
-- Navegación: anclas con `scroll-behavior: smooth` y `scroll-margin-top`; desactivado con `prefers-reduced-motion`. El scroll normal no añade entradas al historial: el hash se actualiza con `replaceState`.
-- El paquete del anillo se ejecuta una vez y se detiene.
-- Sin scroll-jacking, sin secciones fijadas, sin parallax, sin máquina de escribir y sin cursores personalizados.
+- `prefers-reduced-motion: reduce` desactiva animaciones. La página queda estática y el contenido visible.
+- Reveal: `opacity 0 + translateY(40px)` -> visible en 900 ms con `cubic-bezier(.22, 1, .36, 1)`. Se activa con `IntersectionObserver` (`rootMargin: 0px 0px -8% 0px`, `threshold: 0.08`) y se desobserva al activar. Hijos escalonados con `--i` (80 ms). Sin JS/soporte/reduced-motion: visible por defecto.
+- Pieza principal: escala 0.88 -> 1 según scroll (`transform-origin: top`). `animation-timeline: view()` dentro de `@supports`; fallback `requestAnimationFrame` + listener passive solo mientras el elemento está visible (`will-change` solo entonces). Usado en anillo de portada y media de Copiloto.
+- Hilo de red: línea vertical fija al margen izquierdo, nodo por sección y punto dorado que baja con el progreso de scroll. `animation-timeline: scroll()` con respaldo JS.
+- Cabecera fija con vidrio (`backdrop-filter: blur/saturate`), cambia de estilo sobre secciones claras (`.section--light`) y marca sección actual por `IntersectionObserver`/scroll.
+- Nodos del anillo: cercanía del puntero con curva de coseno (radio ~110 px), solo ratón fino; foco de teclado aplica el mismo agrandado. En táctil no.
+- Media de proyecto: componente con póster y `<video muted loop playsinline preload="none" data-autoplay>` comentado hasta que exista `assets/video/copiloto.webm` y póster real. JS reproduce/pausa por visibilidad (no en reduced-motion).
+- Sin scroll-jacking, sin secciones fijadas, sin parallax pesado y sin librerías. Solo `transform` y `opacity`.
 
 ## 9. Técnicas modernas y alternativas
 

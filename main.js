@@ -90,8 +90,8 @@
     root.classList.remove("is-keyboard");
   }, true);
 
-  // Entradas: IntersectionObserver solo cuando no hay view timeline.
-  if (root.classList.contains("io-reveal") && "IntersectionObserver" in window) {
+  // Entradas: IntersectionObserver (sin JS o reduced-motion: el contenido ya es visible).
+  if (root.classList.contains("js-reveal") && "IntersectionObserver" in window) {
     var revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -99,24 +99,11 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
 
     document.querySelectorAll(".reveal").forEach(function (el) {
       revealObserver.observe(el);
     });
-
-    if (reduceQuery) {
-      var onReduce = function () {
-        if (!reduceQuery.matches) return;
-        root.classList.remove("io-reveal");
-        document.querySelectorAll(".reveal").forEach(function (el) {
-          el.classList.add("is-visible");
-        });
-        revealObserver.disconnect();
-      };
-      if (reduceQuery.addEventListener) reduceQuery.addEventListener("change", onReduce);
-      else if (reduceQuery.addListener) reduceQuery.addListener(onReduce);
-    }
   }
 
   // Navegación de una sola página: sección visible, hash sin historial.
@@ -162,15 +149,32 @@
     }
 
     if (thread) thread.classList.toggle("is-visible", id !== "inicio");
+
+    // Barra: estilo vidrio según el fondo de la sección activa.
+    document.body.classList.toggle("nav-on-light", !!(el.classList && el.classList.contains("section--light")));
   }
 
+  var scrollLockUntil = 0;
+  var lockedId = null;
+
   function byScroll() {
+    if (lockedId && Date.now() < scrollLockUntil) return;
     // La sección que ocupa la línea del 60% de la pantalla es la actual.
     var line = window.innerHeight * 0.6;
     var best = null;
     spySections.forEach(function (el) {
       if (el.getBoundingClientRect().top <= line) best = el;
     });
+    // Si la última sección ya entró en la vista, es la actual.
+    var last = spySections[spySections.length - 1];
+    if (last && last.getBoundingClientRect().top <= window.innerHeight * 0.85) {
+      best = last;
+    }
+    // Cerca del final del documento, prioriza la última sección.
+    var maxScroll = root.scrollHeight - window.innerHeight;
+    if (maxScroll > 0 && window.scrollY >= maxScroll - 120) {
+      best = last;
+    }
     if (best) setCurrent(best);
   }
 
@@ -187,10 +191,9 @@
         spyObserver.observe(section);
       });
 
-      // Si el navegador restaura una posición, el observer avisa. El scroll
-      // normal no necesita listener.
       window.addEventListener("load", byScroll, { once: true });
       window.addEventListener("resize", byScroll);
+      byScroll();
     } else {
       var ticking = false;
       window.addEventListener("scroll", function () {
@@ -203,6 +206,22 @@
       }, { passive: true });
       byScroll();
     }
+
+    // Al hacer clic en un ancla interna, marca destino tras el scroll.
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      var href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      var id = href.slice(1);
+      var target = document.getElementById(id);
+      if (target && target.hasAttribute("data-spy")) {
+        lockedId = id;
+        scrollLockUntil = Date.now() + 800;
+        setCurrent(target);
+        window.setTimeout(function () { lockedId = null; byScroll(); }, 850);
+      }
+    });
   }
 
   // Progreso del hilo con scroll() o con un respaldo de scroll.
@@ -230,6 +249,159 @@
     window.addEventListener("scroll", requestProgress, { passive: true });
     window.addEventListener("resize", requestProgress);
     updateProgress();
+  }
+
+  // Escala de piezas principales (0.88 -> 1) según el scroll.
+  // view() es el camino principal; rAF es respaldo cuando no hay soporte.
+  var scaleItems = Array.prototype.slice.call(document.querySelectorAll("[data-scroll-scale]"));
+  var supportsViewTimeline = window.CSS && CSS.supports && CSS.supports("animation-timeline: view()");
+  var canMotion = root.classList.contains("js-motion");
+  if (canMotion && supportsViewTimeline) root.classList.add("js-scale");
+
+  function updateScale() {
+    var vh = window.innerHeight || 1;
+    scaleItems.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      var start = vh * 0.92;
+      var end = vh * 0.18;
+      var p = (start - rect.top) / (start - end);
+      if (p < 0) p = 0;
+      if (p > 1) p = 1;
+      // ease-out suave
+      var e = 1 - Math.pow(1 - p, 3);
+      var s = 0.88 + (0.12 * e);
+      el.style.transform = "scale(" + s.toFixed(4) + ")";
+    });
+  }
+
+  if (scaleItems.length && canMotion && !supportsViewTimeline) {
+    var scaleTicking = false;
+
+    var requestScale = function () {
+      if (scaleTicking) return;
+      if (typeof visibleScale !== "undefined" && visibleScale.length === 0) return;
+      scaleTicking = true;
+      requestAnimationFrame(function () {
+        updateScale();
+        scaleTicking = false;
+      });
+    };
+
+    if ("IntersectionObserver" in window) {
+      var visibleScale = [];
+    var scaleObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var idx = visibleScale.indexOf(entry.target);
+        if (entry.isIntersecting && idx === -1) visibleScale.push(entry.target);
+        if (!entry.isIntersecting && idx !== -1) visibleScale.splice(idx, 1);
+      });
+      if (visibleScale.length > 0) {
+        scaleItems.forEach(function (el) { el.style.willChange = "transform"; });
+        requestScale();
+      } else {
+        scaleItems.forEach(function (el) { el.style.willChange = ""; });
+      }
+    }, { rootMargin: "10% 0px 10% 0px" });
+
+      scaleItems.forEach(function (el) { scaleObserver.observe(el); });
+      window.addEventListener("scroll", requestScale, { passive: true });
+      window.addEventListener("resize", requestScale);
+    } else {
+      window.addEventListener("scroll", requestScale, { passive: true });
+      window.addEventListener("resize", requestScale);
+      requestScale();
+    }
+  } else if (scaleItems.length && !canMotion) {
+    // reduced-motion: sin transform dinámico
+    scaleItems.forEach(function (el) { el.style.transform = ""; });
+  }
+
+  // Videos cortos: arrancan al entrar, se pausan al salir (no en reduced-motion).
+  var videos = Array.prototype.slice.call(document.querySelectorAll("video[data-autoplay]"));
+  if (videos.length && "IntersectionObserver" in window && !reduceQuery.matches) {
+    var videoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var v = entry.target;
+        if (entry.isIntersecting) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        } else {
+          try { v.pause(); } catch (e) {}
+        }
+      });
+    }, { threshold: 0.2 });
+    videos.forEach(function (v) { videoObserver.observe(v); });
+  }
+
+  // Nodos del anillo: se agrandan según la cercanía del puntero (solo ratón).
+  var ring = document.querySelector(".ring");
+  if (ring) {
+    var nodes = Array.prototype.slice.call(ring.querySelectorAll(".ring__node"));
+    var nodeData = nodes.map(function (node) {
+      var box = node.getBBox ? node.getBBox() : { x: 0, y: 0, width: 0, height: 0 };
+      return { el: node, cx: box.x + box.width / 2, cy: box.y + box.height / 2, scale: 1 };
+    });
+    var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var pointerActive = false;
+    var raf = 0;
+
+    function applyNodeScale(item, target) {
+      item.scale = target;
+      item.el.style.transform = "scale(" + target.toFixed(3) + ")";
+    }
+
+    function resetNodes() {
+      nodeData.forEach(function (item) { applyNodeScale(item, 1); });
+    }
+
+    function updateNodes(clientX, clientY) {
+      var pt = ring.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      var ctm = ring.getScreenCTM();
+      if (!ctm) return;
+      var local = pt.matrixTransform(ctm.inverse());
+      var radius = 110;
+      nodeData.forEach(function (item) {
+        var dx = local.x - item.cx;
+        var dy = local.y - item.cy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var t = dist / radius;
+        var influence = t >= 1 ? 0 : (1 + Math.cos(Math.PI * t)) / 2; // curva coseno
+        applyNodeScale(item, 1 + influence * 0.45);
+      });
+    }
+
+    if (finePointer && !reduceQuery.matches) {
+      ring.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
+        pointerActive = true;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          updateNodes(event.clientX, event.clientY);
+        });
+      });
+      ring.addEventListener("pointerleave", function () { pointerActive = false; resetNodes(); });
+      ring.addEventListener("pointerdown", function (event) {
+        if (event.pointerType !== "mouse") { pointerActive = false; resetNodes(); }
+      });
+    }
+
+    // Foco de teclado: agranda el nodo igual que la cercanía.
+    if (!reduceQuery.matches) {
+      ring.querySelectorAll("a[data-project]").forEach(function (link) {
+        link.addEventListener("focusin", function () {
+          var node = link.querySelector(".ring__node");
+          nodeData.forEach(function (item) {
+            applyNodeScale(item, item.el === node ? 1.45 : 1);
+          });
+        });
+        link.addEventListener("focusout", function () {
+          if (!pointerActive) resetNodes();
+        });
+      });
+    }
   }
 
   var reduce = reduceQuery && reduceQuery.matches;

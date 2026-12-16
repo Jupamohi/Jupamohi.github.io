@@ -25,9 +25,11 @@
     } catch (error) {}
 
     try {
-      var soportaVista = window.CSS && CSS.supports && CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
-      if (!soportaVista && "IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-        document.documentElement.classList.add("io-reveal");
+      if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        document.documentElement.classList.add("js-reveal");
+      }
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        document.documentElement.classList.add("js-motion");
       }
     } catch (error) {}
   </script>
@@ -119,7 +121,7 @@
         </div>
       </div>
 
-      <figure class="map" aria-labelledby="map-title">
+      <figure class="map" aria-labelledby="map-title" data-scroll-scale>
         <svg class="ring" viewBox="0 0 640 520" role="group" aria-labelledby="map-title map-desc">
           <title id="map-title">Mapa de trabajo</title>
           <desc id="map-desc">Cuatro rutas dentro de esta página: Copiloto, vt-lens-nix, nixos-config y otros proyectos.</desc>
@@ -189,17 +191,17 @@
   </div>
 </section>
 
-<section class="section" id="sistemas" data-spy data-nav="sistemas" aria-labelledby="sistemas-title">
+<section class="section section--light" id="sistemas" data-spy data-nav="sistemas" aria-labelledby="sistemas-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="section-head reveal">
+    <header class="section-head reveal" style="--i:0">
       <p class="kicker">01 / Código abierto y sistemas</p>
       <h2 id="sistemas-title">Lo que mantengo en Nix</h2>
       <p class="section-lead">Dos proyectos alrededor del mismo ecosistema: el empaquetado de una aplicación de escritorio y la configuración de mis equipos. Los dos están publicados y se instalan desde el repositorio.</p>
     </header>
 
     <article class="project" id="vt-lens-nix" data-project="vt-lens" aria-labelledby="vt-title">
-      <div class="project__body reveal">
+      <div class="project__body reveal" style="--i:0">
         <p class="project__index">01.1 / empaquetado</p>
         <h3 id="vt-title">vt-lens-nix</h3>
         <p class="project__lead">Paquete de Nix para VT Lens, una aplicación de escritorio en Rust que muestra procesos, conexiones de red y un espacio de evidencia. El flake descarga el código de VT Lens, lo compila y expone el paquete, la app y un overlay.</p>
@@ -211,7 +213,7 @@
         <p class="project__note">PR de documentación aceptado.</p>
       </div>
 
-      <aside class="project__aside reveal">
+      <aside class="project__aside reveal" style="--i:1">
         <dl class="facts">
           <div><dt>Qué es</dt><dd>Empaquetado, no el código de VT Lens</dd></div>
           <div><dt>Stack</dt><dd>Nix, flakes, rustPlatform, patchelf</dd></div>
@@ -227,7 +229,7 @@
     </article>
 
     <article class="project" id="nixos-config" data-project="nixos" aria-labelledby="nixos-title">
-      <div class="project__body reveal">
+      <div class="project__body reveal" style="--i:0">
         <p class="project__index">01.2 / configuración</p>
         <h3 id="nixos-title">nixos-config</h3>
         <p class="project__lead">Configuración de NixOS y Home Manager para mis equipos. Un flake con tres hosts, módulos compartidos y los dotfiles de zsh, Neovim y kitty.</p>
@@ -238,7 +240,7 @@
         </ul>
       </div>
 
-      <aside class="project__aside reveal">
+      <aside class="project__aside reveal" style="--i:1">
         <dl class="facts">
           <div><dt>Qué es</dt><dd>Configuración personal de sistema</dd></div>
           <div><dt>Stack</dt><dd>NixOS 26.05, flakes, Home Manager, GNOME</dd></div>
@@ -258,17 +260,17 @@
   </div>
 </section>
 
-<section class="section section--copiloto" id="copiloto" data-spy data-nav="copiloto" data-project="copiloto" aria-labelledby="copiloto-title">
+<section class="section section--dark section--copiloto" id="copiloto" data-spy data-nav="copiloto" data-project="copiloto" aria-labelledby="copiloto-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="section-head reveal">
+    <header class="section-head reveal" style="--i:0">
       <p class="kicker">02 / Proyecto de grado</p>
       <h2 id="copiloto-title">Copiloto</h2>
       <p class="section-lead">Un prototipo para facilitar conversaciones entre personas sordas y oyentes con Lengua de Señas Colombiana, texto y voz. Es mi proyecto de grado, en desarrollo y en grupo.</p>
     </header>
 
     <div class="copiloto__grid">
-      <div class="copiloto__main reveal">
+      <div class="copiloto__main reveal" style="--i:0">
         <h3>El problema</h3>
         <p>En aulas y trabajos de Cali, una conversación entre una persona sorda y una oyente suele depender de una tercera persona o de escribir en el celular. Copiloto propone turnos claros: una persona firma, la otra habla, y la pantalla muestra texto y voz.</p>
 
@@ -280,6 +282,25 @@
           <li>Cierre: historial, duración y exportación en texto.</li>
           <li>Administración: catálogo de señas, muestras, versiones de modelo y métricas.</li>
         </ul>
+
+        <!-- Medio preparado: Juan Pablo colocará aquí un video corto (webm) en assets/video/.
+             Requisitos del archivo: loop corto, sin audio, comprimido. No se inventa ni se genera.
+             Falta: assets/video/copiloto.webm y assets/video/copiloto-poster.jpg (captura real del prototipo). -->
+        <figure class="media-block" data-scroll-scale>
+          <div class="media-block__frame">
+            <!-- Falta archivo real: assets/video/copiloto-poster.jpg (captura estática del prototipo). -->
+            <div class="media-block__poster media-block__poster--placeholder" aria-hidden="true">
+              <span class="media-block__poster-label">Video pendiente</span>
+            </div>
+            <!-- Falta archivo real: assets/video/copiloto.webm (loop corto, sin audio). No inventar ni generar. -->
+            <!--
+            <video class="media-block__video" data-autoplay muted loop playsinline preload="none" poster="assets/video/copiloto-poster.jpg">
+              <source src="assets/video/copiloto.webm" type="video/webm">
+            </video>
+            -->
+          </div>
+          <figcaption class="media-block__caption">Aquí va un video corto de la demo. Falta <code>assets/video/copiloto.webm</code> y un póster real.</figcaption>
+        </figure>
 
         <h3>Cómo se conecta</h3>
         <ol class="flow" aria-label="Flujo de una conversación">
@@ -300,7 +321,7 @@
         <p>El proyecto me dejó más claro que la accesibilidad condiciona la arquitectura: los turnos, los avisos y el consentimiento tienen que estar en la interfaz y en los datos. También aprendí a separar la demo de la ejecución real para no presentar el mock como si fuera el sistema completo.</p>
       </div>
 
-      <aside class="copiloto__aside reveal">
+      <aside class="copiloto__aside reveal" style="--i:1">
         <dl class="facts">
           <div><dt>Stack web</dt><dd>React 18, TypeScript, Vite 7, Tailwind 4, Three.js</dd></div>
           <div><dt>API</dt><dd>FastAPI, Pydantic 2, Uvicorn, psycopg 3</dd></div>
@@ -325,29 +346,29 @@
   </div>
 </section>
 
-<section class="section" id="otros-proyectos" data-spy data-nav="otros-proyectos" data-project="otros" aria-labelledby="otros-title">
+<section class="section section--light" id="otros-proyectos" data-spy data-nav="otros-proyectos" data-project="otros" aria-labelledby="otros-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="section-head reveal">
+    <header class="section-head reveal" style="--i:0">
       <p class="kicker">03 / Otros proyectos</p>
       <h2 id="otros-title">Ejercicios y cursos</h2>
       <p class="section-lead">Tres trabajos que no tienen demo pública. Los dejo con el contexto que puedo comprobar.</p>
     </header>
 
     <div class="others">
-      <article class="other reveal">
+      <article class="other reveal" style="--i:0">
         <p class="other__index">03.1</p>
         <h3>SkyRush</h3>
         <p>Aplicación web para un negocio de parapente. Grupo de cuatro. Frontend en React con Vite, backend en Express y MySQL, autenticación con JWT y CRUD. Sin demo publicada.</p>
       </article>
 
-      <article class="other reveal">
+      <article class="other reveal" style="--i:1">
         <p class="other__index">03.2</p>
         <h3>Sin Exquemaz</h3>
         <p>Sitio para una empresa caleña de eventos. Grupo de cinco. React con Vite. Fue un ejercicio de clase; la empresa no recibió el sitio. Sin repositorio ni demo.</p>
       </article>
 
-      <article class="other reveal">
+      <article class="other reveal" style="--i:2">
         <p class="other__index">03.3</p>
         <h3>Diseño de redes</h3>
         <p>Ejercicio en parejas con Cisco Packet Tracer: subneteo, DNS y una topología en anillo para conectar sedes universitarias. Sin repositorio ni demo.</p>
@@ -356,16 +377,16 @@
   </div>
 </section>
 
-<section class="section" id="herramientas" data-spy data-nav="herramientas" aria-labelledby="herramientas-title">
+<section class="section section--dark" id="herramientas" data-spy data-nav="herramientas" aria-labelledby="herramientas-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="section-head reveal">
+    <header class="section-head reveal" style="--i:0">
       <p class="kicker">04 / Herramientas</p>
       <h2 id="herramientas-title">Con qué trabajo</h2>
       <p class="section-lead">Lo que uso en los proyectos de arriba, sin niveles ni porcentajes.</p>
     </header>
 
-    <dl class="tools reveal">
+    <dl class="tools reveal" style="--i:1">
       <div>
         <dt>Lenguajes</dt>
         <dd>Python, Java, TypeScript, JavaScript, SQL, Nix</dd>
@@ -390,20 +411,20 @@
   </div>
 </section>
 
-<section class="section" id="sobre-mi" data-spy data-nav="sobre-mi" aria-labelledby="sobre-title">
+<section class="section section--light" id="sobre-mi" data-spy data-nav="sobre-mi" aria-labelledby="sobre-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="section-head reveal">
+    <header class="section-head reveal" style="--i:0">
       <p class="kicker">05 / Sobre mí</p>
       <h2 id="sobre-title">Quién escribe</h2>
     </header>
 
     <div class="about">
-      <figure class="about__photo reveal">
+      <figure class="about__photo reveal" style="--i:0">
         <img src="assets/foto.jpg" alt="Retrato de Juan Pablo Mosquera Hinestroza" width="800" height="1000" loading="lazy">
       </figure>
 
-      <div class="about__text reveal">
+      <div class="about__text reveal" style="--i:1">
         <p>Soy Juan Pablo Mosquera Hinestroza. Curso noveno semestre de Ingeniería de Sistemas en la Institución Universitaria Antonio José Camacho, en Cali. Mi promedio acumulado es 4.5.</p>
         <p>Me interesa el software que se puede mantener: backend, datos e infraestructura. En los últimos semestres trabajé con Python, Java, MySQL y Linux, y armé mi entorno en NixOS. También me interesa la accesibilidad, sobre todo después de trabajar en Copiloto.</p>
         <p>Busco práctica profesional para seguir aprendiendo en un equipo.</p>
@@ -415,7 +436,7 @@
 <section class="section section--contact" id="contacto" data-spy data-nav="contacto" aria-labelledby="contacto-title">
   <span class="section-node" aria-hidden="true"></span>
   <div class="wrap">
-    <div class="contact reveal">
+    <div class="contact reveal" style="--i:0">
       <p class="kicker">06 / Contacto</p>
       <h2 id="contacto-title">Hablemos</h2>
       <p class="contact__lead">Si tienes una práctica, un proyecto o una pregunta, escríbeme. Respondo.</p>
