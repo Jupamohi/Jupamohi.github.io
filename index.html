@@ -25,11 +25,16 @@
     } catch (error) {}
 
     try {
-      if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-        document.documentElement.classList.add("js-reveal");
-      }
-      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-        document.documentElement.classList.add("js-motion");
+      var movGuardado = null;
+      try { movGuardado = localStorage.getItem("movimiento"); } catch (e) {}
+      var sistemaReduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var movimiento = movGuardado === "on" || movGuardado === "off" ? movGuardado : (sistemaReduce ? "off" : "on");
+      var de = document.documentElement;
+      de.setAttribute("data-motion", movimiento);
+      de.setAttribute("data-motion-source", movGuardado ? "usuario" : (sistemaReduce ? "sistema" : "auto"));
+      if (movimiento === "on") {
+        de.classList.add("js-motion");
+        if ("IntersectionObserver" in window) de.classList.add("js-reveal");
       }
     } catch (error) {}
   </script>
@@ -172,10 +177,8 @@
             <text class="ring__sub" x="148" y="274" text-anchor="end">proyectos y cursos</text>
           </a>
 
-          <circle class="ring__packet" cx="320" cy="112" r="5" aria-hidden="true">
-            <animateMotion dur="3.2s" begin="0.6s" repeatCount="1" fill="freeze"
-              path="M0,0 a148,148 0 1 1 0,296 a148,148 0 1 1 0,-296"/>
-          </circle>
+          <circle class="ring__orbit ring__orbit--inner" cx="320" cy="214" r="3.5" aria-hidden="true"/>
+          <circle class="ring__packet" cx="320" cy="112" r="5.5" aria-hidden="true"/>
         </svg>
 
         <figcaption class="map__caption">El anillo de la red que diseñé en clase, ahora como índice de trabajo.</figcaption>
@@ -359,7 +362,7 @@
       <article class="other reveal" style="--i:0">
         <p class="other__index">03.1</p>
         <h3>SkyRush</h3>
-        <p>Aplicación web para un negocio de parapente. Grupo de cuatro. Frontend en React con Vite, backend en Express y MySQL, autenticación con JWT y CRUD. Sin demo publicada.</p>
+        <p>Plataforma web para organizar paracaidismo en Colombia. Grupo de cuatro. Un backend guarda los datos de las personas interesadas y de los entrenadores, y un administrador los gestiona desde un CRUD. Sin repositorio ni demo públicos.</p>
       </article>
 
       <article class="other reveal" style="--i:1">
@@ -383,17 +386,17 @@
     <header class="section-head reveal" style="--i:0">
       <p class="kicker">04 / Herramientas</p>
       <h2 id="herramientas-title">Con qué trabajo</h2>
-      <p class="section-lead">Lo que uso en los proyectos de arriba, sin niveles ni porcentajes.</p>
+      <p class="section-lead">Lo que uso en los proyectos de arriba. Marco como básico lo que todavía estoy reforzando.</p>
     </header>
 
     <dl class="tools reveal" style="--i:1">
       <div>
         <dt>Lenguajes</dt>
-        <dd>Python, Java, TypeScript, JavaScript, SQL, Nix</dd>
+        <dd>Python, Java, TypeScript, SQL, Nix. JavaScript, HTML y CSS en nivel básico</dd>
       </div>
       <div>
         <dt>Web y APIs</dt>
-        <dd>React, Vite, FastAPI, Express, HTML, CSS</dd>
+        <dd>FastAPI, Express. React y Vite en nivel básico</dd>
       </div>
       <div>
         <dt>Datos</dt>
@@ -401,7 +404,7 @@
       </div>
       <div>
         <dt>Sistema</dt>
-        <dd>Linux, NixOS, Home Manager, Git, GitHub Actions</dd>
+        <dd>Linux, NixOS, Home Manager, Git, GitHub Actions. Docker, en aprendizaje</dd>
       </div>
       <div>
         <dt>Visión y audio</dt>

@@ -235,15 +235,13 @@ a { color: inherit; }
 }
 
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .thread__dot {
-      animation: thread-travel auto linear both;
-      animation-timeline: scroll(root block);
-    }
-    @keyframes thread-travel {
-      from { transform: translateY(0); }
-      to { transform: translateY(calc(100dvh - 0.4375rem)); }
-    }
+  .js-motion .thread__dot {
+    animation: thread-travel auto linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes thread-travel {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(100dvh - 0.4375rem)); }
   }
 }
 
@@ -649,14 +647,17 @@ main { padding-top: var(--header-h); }
   font-family: var(--font-body);
   font-size: 15px;
 }
+.ring__packet,
+.ring__orbit { pointer-events: none; }
 .ring__packet {
   fill: var(--gold);
-  opacity: 0;
-  animation: packet-in 240ms var(--ease-out) 400ms forwards;
+  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--gold) 70%, transparent));
 }
-@keyframes packet-in {
-  to { opacity: 1; }
+.ring__orbit {
+  fill: oklch(0.82 0.1 200);
+  filter: drop-shadow(0 0 4px oklch(0.82 0.1 200 / 0.7));
 }
+.ring__orbit--inner { transition: none; }
 .ring a:hover .ring__node,
 .ring a:focus-visible .ring__node,
 .ring a[aria-current="location"] .ring__node {
@@ -998,6 +999,16 @@ code {
 .section--dark .other {
   border-color: color-mix(in oklch, var(--on-deep) 14%, transparent);
 }
+/* El panel lateral conserva su tinte propio sobre fondo oscuro, también con el tema claro */
+.section--dark .project__aside {
+  background: color-mix(in oklch, var(--on-deep) 8%, transparent);
+  border-top-color: var(--gold);
+}
+.section--dark .project__points code,
+.section--dark .flow li code {
+  background: color-mix(in oklch, var(--on-deep) 14%, transparent);
+  color: var(--on-deep);
+}
 .section--dark .facts > div { border-color: color-mix(in oklch, var(--on-deep) 12%, transparent); }
 .section--dark .project__links a:not(.btn) { color: var(--on-deep); text-decoration-color: var(--gold); }
 .section--dark .project__links a:not(.btn):hover { color: var(--gold-ink); }
@@ -1146,6 +1157,16 @@ code {
   line-height: 1.5;
 }
 .section--copiloto .project__note { border-left-color: var(--gold); }
+.section--copiloto .copiloto__aside {
+  background: color-mix(in oklch, var(--on-deep) 8%, transparent);
+}
+.section--copiloto .limit {
+  background: color-mix(in oklch, var(--on-deep) 8%, transparent);
+}
+.section--copiloto .limit__title { color: var(--on-deep); }
+.section--copiloto .limit p + p,
+.section--copiloto .project__note { color: var(--on-deep-muted); }
+
 
 /* ---------- Otros proyectos ---------- */
 
@@ -1398,17 +1419,15 @@ code {
 [data-scroll-scale] {
   transform-origin: top center;
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .js-scale [data-scroll-scale] {
-      animation: scale-in auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    @keyframes scale-in {
-      from { transform: scale(0.88); }
-      to { transform: scale(1); }
-    }
+@supports (animation-timeline: view()) {
+  .js-scale [data-scroll-scale] {
+    animation: scale-in auto linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+  @keyframes scale-in {
+    from { transform: scale(0.88); }
+    to { transform: scale(1); }
   }
 }
 
@@ -1513,29 +1532,16 @@ code {
   .map__caption { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .ring__packet { display: none; }
-  .thread__dot { display: none; }
-  .thread { transition: none; }
-  .js-reveal .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  [data-scroll-scale] { transform: none; }
-  .skip-link,
-  .theme,
-  .theme__select,
-  .topbar__link,
-  .site-nav a,
-  .btn,
-  .ring__node,
-  .ring__halo,
-  .ring__label,
-  .map__name,
-  .section-node { transition: none; }
-}
+/* Movimiento desactivado (sistema o interruptor): todo queda visible y quieto. */
+html:not(.js-motion) { scroll-behavior: auto; }
+html:not(.js-motion) .thread__dot { display: none; }
+html:not(.js-motion) .thread,
+html:not(.js-motion) .ring__node,
+html:not(.js-motion) .ring__halo,
+html:not(.js-motion) .ring__label,
+html:not(.js-motion) .map__name,
+html:not(.js-motion) .section-node { transition: none; }
+html:not(.js-motion) .ring__orbit { display: none; }
 
 @media print {
   .site-header,
@@ -1548,4 +1554,33 @@ code {
     animation: none;
   }
   a { text-decoration: underline; }
+}
+
+/* ---------- Interruptor de movimiento ---------- */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid color-mix(in oklch, currentColor 30%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.motion-toggle:hover { border-color: var(--gold); }
+.motion-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.motion-toggle__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+.motion-toggle[aria-pressed="true"] .motion-toggle__dot { background: var(--gold); opacity: 1; }
+@media (max-width: 63.99rem) {
+  .motion-toggle__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .motion-toggle { padding: 0.5rem; }
 }

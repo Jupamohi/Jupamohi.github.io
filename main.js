@@ -5,7 +5,7 @@
   var metaScheme = document.querySelector('meta[name="color-scheme"]');
   var metaColor = document.querySelector('meta[name="theme-color"]');
   var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var motionOn = root.classList.contains("js-motion");
   var KEY = "tema";
   var stored = null;
 
@@ -318,7 +318,7 @@
 
   // Videos cortos: arrancan al entrar, se pausan al salir (no en reduced-motion).
   var videos = Array.prototype.slice.call(document.querySelectorAll("video[data-autoplay]"));
-  if (videos.length && "IntersectionObserver" in window && !reduceQuery.matches) {
+  if (videos.length && "IntersectionObserver" in window && motionOn) {
     var videoObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         var v = entry.target;
@@ -372,7 +372,7 @@
       });
     }
 
-    if (finePointer && !reduceQuery.matches) {
+    if (finePointer && motionOn) {
       ring.addEventListener("pointermove", function (event) {
         if (event.pointerType !== "mouse") return;
         pointerActive = true;
@@ -389,7 +389,7 @@
     }
 
     // Foco de teclado: agranda el nodo igual que la cercanía.
-    if (!reduceQuery.matches) {
+    if (motionOn) {
       ring.querySelectorAll("a[data-project]").forEach(function (link) {
         link.addEventListener("focusin", function () {
           var node = link.querySelector(".ring__node");
@@ -404,9 +404,95 @@
     }
   }
 
-  var reduce = reduceQuery && reduceQuery.matches;
-  if (reduce) {
-    var packet = document.querySelector(".ring__packet");
-    if (packet) packet.remove();
+  // Interruptor de movimiento: guarda la elección y recarga para aplicarla.
+  var motionBtn = document.getElementById("movimiento");
+  if (motionBtn) {
+    motionBtn.hidden = false;
+    motionBtn.setAttribute("aria-pressed", motionOn ? "true" : "false");
+    var source = root.getAttribute("data-motion-source");
+    var label = motionBtn.querySelector(".motion-toggle__text");
+    if (label) label.textContent = motionOn ? "Movimiento: sí" : "Movimiento: no";
+    motionBtn.title = source === "sistema" && !motionOn
+      ? "Tu sistema pide reducir el movimiento. Pulsa para activarlo en esta página."
+      : "Activar o desactivar las animaciones de la página";
+    motionBtn.addEventListener("click", function () {
+      try { localStorage.setItem("movimiento", motionOn ? "off" : "on"); } catch (error) {}
+      window.location.reload();
+    });
+  }
+
+  // Aros orbitales: el punto dorado exterior gira sin parar; con el cursor (o el foco)
+  // sobre un proyecto va hasta él y se queda; al soltar retoma la vuelta.
+  var packet = document.querySelector(".ring__packet");
+  var inner = document.querySelector(".ring__orbit--inner");
+  var mapEl = document.querySelector(".map");
+  if (packet && ring) {
+    var CX = 320, CY = 260, R_OUT = 148, R_IN = 46;
+    var angles = { copiloto: -90, "vt-lens": 0, nixos: 90, otros: 180 };
+    var OUT_SPEED = 360 / 3.2;   // grados/s, la velocidad que ya tenía
+    var IN_SPEED = 360 / 9;      // más lento que el exterior
+    var angle = -90, innerAngle = -90, speed = OUT_SPEED, target = null;
+    var last = 0, visible = true, rafId = 0;
+
+    function place(el, a, r) {
+      var rad = a * Math.PI / 180;
+      el.setAttribute("cx", (CX + r * Math.cos(rad)).toFixed(2));
+      el.setAttribute("cy", (CY + r * Math.sin(rad)).toFixed(2));
+    }
+    function wrap(a) { return ((a % 360) + 540) % 360 - 180; } // (-180, 180]
+
+    function tick(now) {
+      rafId = 0;
+      var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      if (target === null) {
+        speed += (OUT_SPEED - speed) * Math.min(1, dt * 4); // retoma la vuelta con suavidad
+        angle += speed * dt;
+      } else {
+        var d = wrap(target - angle);
+        if (Math.abs(d) < 0.3) { angle = target; speed = 0; }
+        else {
+          var v = Math.max(40, Math.min(Math.abs(d) * 4, OUT_SPEED * 2.2));
+          angle += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+          speed = 0;
+        }
+      }
+      innerAngle += IN_SPEED * dt;
+      place(packet, angle, R_OUT);
+      if (inner) place(inner, innerAngle, R_IN);
+      schedule();
+    }
+    function schedule() {
+      if (!rafId && visible && document.visibilityState === "visible") rafId = requestAnimationFrame(tick);
+    }
+
+    function hold(key) {
+      if (!(key in angles)) return;
+      if (motionOn) { target = angles[key]; schedule(); }
+      else { angle = angles[key]; place(packet, angle, R_OUT); }
+    }
+    function release() { if (motionOn) { target = null; schedule(); } }
+
+    var triggers = document.querySelectorAll(".ring a[data-project], .map__list a[data-project]");
+    triggers.forEach(function (a) {
+      var key = a.getAttribute("data-project");
+      a.addEventListener("pointerenter", function () { hold(key); });
+      a.addEventListener("pointerleave", release);
+      a.addEventListener("focus", function () { hold(key); });
+      a.addEventListener("blur", release);
+    });
+
+    place(packet, angle, R_OUT);
+    if (inner) place(inner, innerAngle, R_IN);
+    if (motionOn) {
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+          if (visible) { last = 0; schedule(); }
+        }).observe(ring);
+      }
+      document.addEventListener("visibilitychange", function () { last = 0; schedule(); });
+      schedule();
+    }
   }
 })();
