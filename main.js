@@ -318,6 +318,7 @@
 
   // Videos cortos: arrancan al entrar, se pausan al salir (no en reduced-motion).
   var videos = Array.prototype.slice.call(document.querySelectorAll("video[data-autoplay]"));
+  if (videos.length && !motionOn) videos.forEach(function (v) { v.controls = true; });
   if (videos.length && "IntersectionObserver" in window && motionOn) {
     var videoObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

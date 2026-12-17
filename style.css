@@ -1026,8 +1026,10 @@ code {
 .section--dark .tools dt { color: var(--on-deep-muted); }
 .section--dark .flow li {
   border-color: color-mix(in oklch, var(--on-deep) 20%, transparent);
-  color: var(--on-deep-muted);
+  background: color-mix(in oklch, var(--on-deep) 7%, transparent);
+  color: var(--on-deep);
 }
+.section--dark .flow li + li::before { color: var(--gold); }
 .section--dark .flow li:not(:last-child)::after { color: var(--gold); }
 .section--dark .limit { background: color-mix(in oklch, var(--on-deep) 5%, transparent); border-color: color-mix(in oklch, var(--on-deep) 14%, transparent); }
 .section--dark .limit__title { color: var(--on-deep); }
@@ -1040,10 +1042,10 @@ code {
 /* Medio de proyecto (video / póster) */
 .media-block {
   margin: 1.6rem 0;
-  max-width: 34rem;
+  max-width: 40rem;
 }
 .media-block__frame {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 640 / 336;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
