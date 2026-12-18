@@ -79,6 +79,12 @@
   } else {
     window.addEventListener("resize", setHeaderHeight);
   }
+  // Marca cuando la página está arriba del todo (para ocultar la línea de la cabecera).
+  function updateTop() {
+    root.classList.toggle("is-top", window.scrollY < 8);
+  }
+  updateTop();
+  window.addEventListener("scroll", updateTop, { passive: true });
 
   // Con teclado, los saltos de foco y de ancla son instantáneos.
   document.addEventListener("keydown", function (event) {

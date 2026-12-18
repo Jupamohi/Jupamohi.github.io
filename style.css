@@ -280,6 +280,10 @@ a { color: inherit; }
   -webkit-backdrop-filter: blur(14px) saturate(120%);
   transition: background-color 280ms var(--ease-out), border-color 280ms var(--ease-out), color 280ms var(--ease-out);
 }
+/* En lo más alto de la página la línea inferior desaparece y vuelve al bajar. */
+html.is-top .site-header,
+html.is-top body.nav-on-light .site-header { border-bottom-color: transparent; }
+
 /* Sobre secciones claras: la barra se vuelve clara para mantener contraste. */
 body.nav-on-light .site-header {
   background: color-mix(in oklch, var(--paper) 84%, transparent);
