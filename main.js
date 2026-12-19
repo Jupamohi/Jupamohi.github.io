@@ -411,23 +411,6 @@
     }
   }
 
-  // Interruptor de movimiento: guarda la elección y recarga para aplicarla.
-  var motionBtn = document.getElementById("movimiento");
-  if (motionBtn) {
-    motionBtn.hidden = false;
-    motionBtn.setAttribute("aria-pressed", motionOn ? "true" : "false");
-    var source = root.getAttribute("data-motion-source");
-    var label = motionBtn.querySelector(".motion-toggle__text");
-    if (label) label.textContent = motionOn ? "Movimiento: sí" : "Movimiento: no";
-    motionBtn.title = source === "sistema" && !motionOn
-      ? "Tu sistema pide reducir el movimiento. Pulsa para activarlo en esta página."
-      : "Activar o desactivar las animaciones de la página";
-    motionBtn.addEventListener("click", function () {
-      try { localStorage.setItem("movimiento", motionOn ? "off" : "on"); } catch (error) {}
-      window.location.reload();
-    });
-  }
-
   // Aros orbitales: el punto dorado exterior gira sin parar; con el cursor (o el foco)
   // sobre un proyecto va hasta él y se queda; al soltar retoma la vuelta.
   var packet = document.querySelector(".ring__packet");

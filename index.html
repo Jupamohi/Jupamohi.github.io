@@ -26,13 +26,10 @@
     } catch (error) {}
 
     try {
-      var movGuardado = null;
-      try { movGuardado = localStorage.getItem("movimiento"); } catch (e) {}
-      var sistemaReduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var movimiento = movGuardado === "on" || movGuardado === "off" ? movGuardado : (sistemaReduce ? "off" : "on");
+      // Las animaciones siguen la preferencia del sistema ("reducir movimiento").
+      var movimiento = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
       var de = document.documentElement;
       de.setAttribute("data-motion", movimiento);
-      de.setAttribute("data-motion-source", movGuardado ? "usuario" : (sistemaReduce ? "sistema" : "auto"));
       if (movimiento === "on") {
         de.classList.add("js-motion");
         if ("IntersectionObserver" in window) de.classList.add("js-reveal");
